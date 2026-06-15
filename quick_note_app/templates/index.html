@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Note Application</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Quick Note Application</h1>
+
+    <textarea id="noteInput"
+    placeholder="Write your note here"></textarea>
+
+    <button onclick="saveNote()">
+        Save Note
+    </button>
+
+    <h2>Saved Notes</h2>
+
+    <ul id="notesList"></ul>
+
+</div>
+
+<script>
+
+async function saveNote() {
+
+    const note =
+    document.getElementById("noteInput").value;
+
+    await fetch('/add_note', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+            note: note
+        })
+    });
+
+    document.getElementById("noteInput").value = "";
+
+    loadNotes();
+}
+
+async function loadNotes() {
+
+    const response =
+    await fetch('/get_notes');
+
+    const notes =
+    await response.json();
+
+    const notesList =
+    document.getElementById("notesList");
+
+    notesList.innerHTML = "";
+
+    notes.forEach(note => {
+
+        const li =
+        document.createElement("li");
+
+        li.textContent = note[1];
+
+        notesList.appendChild(li);
+    });
+}
+
+loadNotes();
+
+</script>
+
+</body>
+</html>
